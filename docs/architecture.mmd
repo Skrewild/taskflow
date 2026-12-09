@@ -1,0 +1,66 @@
+flowchart TB
+    classDef app fill:#EEF2FF,stroke:#6366F1,color:#1E1B4B
+    classDef feat fill:#ECFDF5,stroke:#10B981,color:#064E3B
+    classDef shared fill:#FEFCE8,stroke:#EAB308,color:#713F12
+    classDef core fill:#F1F5F9,stroke:#64748B,color:#0F172A
+    classDef ext fill:#FFF1F2,stroke:#F43F5E,color:#881337
+    classDef med fill:#FFF7ED,stroke:#EA580C,color:#7C2D12
+
+    subgraph APP["App layer"]
+        direction LR
+        main["<b>main.tsx</b><br/>bootstrap"]
+        services["<b>services.ts</b><br/>DI container"]
+        store["<b>store.ts</b><br/>Redux store"]
+        router["<b>router.tsx</b><br/>lazy routes, guard"]
+        layout["<b>AppLayout</b><br/>app shell"]
+        listeners["<b>listeners.ts</b><br/>mediator between features"]
+        main ~~~ services ~~~ store ~~~ router ~~~ layout ~~~ listeners
+    end
+
+    subgraph FEATURES["Features layer (ui / model / api)"]
+        direction LR
+        auth["<b>auth</b><br/>LoginPage, ProfilePage<br/>authSlice · authApi"]
+        projects["<b>projects</b><br/>ProjectsPage, TaskBoard<br/>projectsSlice · projectsApi"]
+        calls["<b>calls</b><br/>CallsPage, CallsTable<br/>callsSlice · callsApi"]
+        dashboard["<b>dashboard</b><br/>DashboardPage, charts<br/>useAnalytics · analyticsApi"]
+        notifications["<b>notifications</b><br/>NotificationBell, Toaster<br/>notificationsSlice · api"]
+        settings["<b>settings</b><br/>SettingsPage<br/>settingsSlice"]
+        users["<b>users</b><br/>UsersPage (admin)<br/>useUsers · usersApi"]
+        auth ~~~ projects ~~~ calls ~~~ dashboard ~~~ users ~~~ notifications ~~~ settings
+    end
+
+    subgraph SHARED["Shared layer"]
+        direction LR
+        ui["<b>UI kit</b><br/>Button, Card, AsyncView"]
+        hooks["<b>Hooks</b><br/>useAsync, useDebounce"]
+        lib["<b>lib</b><br/>RequestState, helpers"]
+        ui ~~~ hooks ~~~ lib
+    end
+
+    subgraph CORE["Core layer"]
+        direction LR
+        http["<b>HttpClient</b><br/>interface"]
+        fetchc["<b>FetchHttpClient</b><br/>real backend"]
+        mock["<b>MockHttpClient</b><br/>+ MockServer"]
+        di["<b>ServicesContext</b><br/>Context DI"]
+        storage["<b>StorageService</b><br/>localStorage"]
+        http ~~~ fetchc ~~~ mock ~~~ di ~~~ storage
+    end
+
+    api[("REST API")]
+
+    APP ==>|composes, injects services| FEATURES
+    FEATURES ==>|uses| SHARED
+    SHARED ==> CORE
+    CORE ==>|HTTP| api
+
+    class main,services,store,router,layout app
+    class listeners med
+    class auth,projects,calls,dashboard,users,notifications,settings feat
+    class ui,hooks,lib shared
+    class http,fetchc,mock,di,storage core
+    class api ext
+    style APP fill:#F8FAFF,stroke:#6366F1,stroke-width:2px
+    style FEATURES fill:#F5FEFA,stroke:#10B981,stroke-width:2px
+    style SHARED fill:#FFFEF3,stroke:#EAB308,stroke-width:2px
+    style CORE fill:#FAFBFC,stroke:#64748B,stroke-width:2px
